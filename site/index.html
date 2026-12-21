@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ovpn 节点库</title>
 <meta name="description" content="VPN Gate 日本 / 美国 OpenVPN 节点，速度 ≥30 Mbps，定期验证存活，可下载 .ovpn 文件。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3e2cf">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e211a">
+<script>
+(function(){
+var others=["natural","mono","medieval","notion","terracotta","wabi","karesansui"];
+var themeBg={natural:"#faf6f1",mono:"#fafafa",medieval:"#f0e6d0",notion:"#f7f6f3",terracotta:"#faf5ef",wabi:"#f2ede4",karesansui:"#f5f3ee"};
+var r;
+try{r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){r=Math.random();}
+var theme=r<.5?"default":others[Math.floor((r-.5)*14)];
+document.documentElement.dataset.theme=theme;
+if(theme!=="default"){
+var metas=document.querySelectorAll('meta[name="theme-color"]');
+for(var i=0;i<metas.length;i++)metas[i].setAttribute("content",themeBg[theme]);
+}
+})();
+</script>
 <style>
 :root{
   color-scheme:light dark;
@@ -172,6 +188,65 @@ footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surf
   .tabs .pill,.btn,.chip,#toTop{transition:none}
   .detail{animation:none}
 }
+
+/* 主题：与梯子榜同一套。默认是当前赤陶暖调并跟随系统深浅；
+其余七种为浅色配色，选中后整页按浅色呈现。六色分派到墨、底、
+柔和面、存活绿、强调、链接，其余界面色由混色派生。 */
+html[data-theme="natural"]{--t-ink:#5c4033;--t-bg:#faf6f1;--t-soft:#e9e0d4;--t-green:#75a191;--t-red:#75a191}
+html[data-theme="mono"]{--t-ink:#111111;--t-bg:#fafafa;--t-soft:#e5e5e5;--t-green:#666666;--t-red:#111111}
+html[data-theme="medieval"]{--t-ink:#3d2b1f;--t-bg:#f0e6d0;--t-soft:#c9a74e;--t-green:#2d4a2d;--t-red:#8b1a1a}
+html[data-theme="notion"]{--t-ink:#37352f;--t-bg:#f7f6f3;--t-soft:#e9e7e4;--t-green:#2eaadc;--t-red:#eb5757}
+html[data-theme="terracotta"]{--t-ink:color-mix(in srgb,#7a6350 72%,#000000);--t-bg:#faf5ef;--t-soft:#d4a373;--t-green:#8b9d77;--t-red:#b5654a}
+html[data-theme="wabi"]{--t-ink:#3a3a3a;--t-bg:#f2ede4;--t-soft:#b5a78c;--t-green:#799d91;--t-red:#8b6f4e}
+html[data-theme="karesansui"]{--t-ink:#4a5548;--t-bg:#f5f3ee;--t-soft:#c4bba8;--t-green:#8a9a7b;--t-red:#7a7062}
+html[data-theme]:not([data-theme="default"]){
+  color-scheme:light;
+  --cream:color-mix(in srgb,var(--t-bg) 42%,#ffffff);
+  --ink:var(--t-ink); --clay:var(--t-red); --sand:var(--t-soft);
+  --earth:color-mix(in srgb,var(--t-ink) 78%,var(--t-bg));
+  --olive:var(--t-green);
+  --bg:var(--t-bg);
+  --surface:var(--cream);
+  --inset:color-mix(in srgb,var(--t-soft) 30%,var(--t-bg));
+  --chip:color-mix(in srgb,var(--t-soft) 42%,var(--t-bg));
+  --text:var(--t-ink); --on-text:color-mix(in srgb,var(--t-bg) 42%,#ffffff);
+  --dim:color-mix(in srgb,var(--t-ink) 78%,var(--t-bg));
+  --border:color-mix(in srgb,var(--t-soft) 52%,var(--t-bg));
+  --accent-tint:color-mix(in srgb,var(--t-red) 15%,var(--t-bg));
+  --dead:color-mix(in srgb,var(--t-ink) 42%,var(--t-bg));
+  --shadow:0 1px 2px color-mix(in srgb,var(--t-ink) 5%,transparent),0 12px 28px -24px color-mix(in srgb,var(--t-ink) 32%,transparent);
+}
+.theme-switch{position:fixed;z-index:40;left:calc(16px + env(safe-area-inset-left,0px));
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .25s ease,transform .25s ease}
+.theme-switch.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.theme-btn{width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--surface) 72%,transparent);color:var(--text);
+  border:1px solid color-mix(in srgb,var(--text) 16%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 40%,transparent),0 8px 32px -12px color-mix(in srgb,var(--text) 30%,transparent);
+  transition:transform .18s ease}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+  .theme-btn{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}}
+.theme-btn:active{transform:scale(.96)}
+.theme-btn svg{width:22px;height:22px;display:block}
+.theme-panel{position:absolute;left:0;bottom:calc(100% + 10px);width:188px;max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;
+  box-shadow:0 8px 32px -12px color-mix(in srgb,var(--text) 30%,transparent);padding:6px;transform-origin:bottom left}
+.theme-panel:not([hidden]){animation:theme-pop .22s cubic-bezier(.22,.61,.36,1)}
+@keyframes theme-pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.theme-option{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:7px 8px;
+  border:0;border-radius:12px;background:transparent;color:var(--text);text-align:left;transition:background .15s ease}
+.theme-option .t-name{font-size:14px;font-weight:650;white-space:nowrap}
+.theme-option .t-check{flex:none;margin-left:auto;padding-left:8px;font-size:15px;font-weight:800;visibility:hidden}
+.theme-option[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--text)}
+.theme-option[aria-pressed="true"] .t-check{visibility:visible}
+@media (hover:hover){.theme-option:hover{background:var(--chip)}}
+.theme-swatches{flex:none;display:grid;gap:2px;grid-template-columns:repeat(2,16px);grid-template-rows:repeat(3,11px)}
+.theme-swatches i{border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
+@media print{.theme-switch{display:none}}
+@media (prefers-reduced-motion:reduce){.theme-switch{transform:none}.theme-panel:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
@@ -251,6 +326,19 @@ footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surf
     <button type="button" class="btn btn-soft" id="footerToggle" aria-expanded="false" aria-controls="footerNotes">展开</button>
   </footer>
 </main>
+<div class="theme-switch" id="themeSwitch">
+<div class="theme-panel" id="themePanel" role="group" aria-label="主题选项" hidden>
+<button type="button" class="theme-option" data-theme-option="default" aria-pressed="true"><span class="theme-swatches" aria-hidden="true"><i style="background:#b5654a"></i><i style="background:#faf5ef"></i><i style="background:#d4a373"></i><i style="background:#7a6350"></i><i style="background:#8b9d77"></i><i style="background:#8fb86a"></i></span><span class="t-name">默认</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="natural" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#5c4033"></i><i style="background:#faf6f1"></i><i style="background:#e9e0d4"></i><i style="background:#8b9d77"></i><i style="background:#d4a373"></i><i style="background:#75a191"></i></span><span class="t-name">自然有机风</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="mono" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#111111"></i><i style="background:#fafafa"></i><i style="background:#444444"></i><i style="background:#666666"></i><i style="background:#999999"></i><i style="background:#e5e5e5"></i></span><span class="t-name">单色极简</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="medieval" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#f0e6d0"></i><i style="background:#8b1a1a"></i><i style="background:#c9a74e"></i><i style="background:#3d2b1f"></i><i style="background:#2d4a2d"></i><i style="background:#6bc15e"></i></span><span class="t-name">中世纪手抄本</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="notion" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#37352f"></i><i style="background:#f7f6f3"></i><i style="background:#efedea"></i><i style="background:#e9e7e4"></i><i style="background:#2eaadc"></i><i style="background:#eb5757"></i></span><span class="t-name">Notion 风格</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="terracotta" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#b5654a"></i><i style="background:#faf5ef"></i><i style="background:#d4a373"></i><i style="background:#7a6350"></i><i style="background:#8b9d77"></i><i style="background:#8fb86a"></i></span><span class="t-name">赤陶暖调</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="wabi" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#3a3a3a"></i><i style="background:#f2ede4"></i><i style="background:#8a9a7b"></i><i style="background:#b5a78c"></i><i style="background:#8b6f4e"></i><i style="background:#799d91"></i></span><span class="t-name">侘寂风</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="karesansui" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#4a5548"></i><i style="background:#f5f3ee"></i><i style="background:#8a9a7b"></i><i style="background:#c4bba8"></i><i style="background:#7a7062"></i><i style="background:#799d91"></i></span><span class="t-name">枯山水</span><span class="t-check" aria-hidden="true">✓</span></button>
+</div>
+<button type="button" class="theme-btn" id="themeBtn" aria-label="切换主题" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c-1.4 0-2-1-2-2.1 0-1.3 1-1.9 2.3-1.9H15a6 6 0 0 0 6-6"/></svg></button>
+</div>
 <button type="button" id="toTop" aria-label="回到顶部">↑</button>
 
 <script>
@@ -468,6 +556,56 @@ fetch("data/nodes.json",{cache:"no-cache"})
   })
   .catch(()=>{$("listWrap").innerHTML='<p class="card empty">节点数据读不出来，请稍后重新打开。</p>';
     $("updatedAt").textContent="节点数据读取失败";});
+</script>
+
+<script>
+(function(){
+"use strict";
+var wrap=document.getElementById("themeSwitch");
+var btn=document.getElementById("themeBtn");
+var panel=document.getElementById("themePanel");
+if(!wrap||!btn||!panel)return;
+var options=Array.prototype.slice.call(panel.querySelectorAll("[data-theme-option]"));
+var themeBg={natural:"#faf6f1",mono:"#fafafa",medieval:"#f0e6d0",notion:"#f7f6f3",terracotta:"#faf5ef",wabi:"#f2ede4",karesansui:"#f5f3ee"};
+var metas=document.querySelectorAll('meta[name="theme-color"]');
+var hideTimer=0,open=false;
+function current(){return document.documentElement.dataset.theme||"default";}
+function apply(theme){
+  document.documentElement.dataset.theme=theme;
+  options.forEach(function(opt){opt.setAttribute("aria-pressed",opt.getAttribute("data-theme-option")===theme?"true":"false");});
+  metas.forEach(function(meta){
+    if(theme==="default"){meta.setAttribute("content",(meta.getAttribute("media")||"").indexOf("dark")>=0?"#2e211a":"#f3e2cf");}
+    else{meta.setAttribute("content",themeBg[theme]);}
+  });
+}
+function show(){wrap.classList.add("is-visible");}
+function hide(){
+  if(open)return;
+  if(wrap.querySelector(":focus-visible"))return;
+  wrap.classList.remove("is-visible");
+  if(wrap.contains(document.activeElement))document.activeElement.blur();
+}
+function scheduleHide(){window.clearTimeout(hideTimer);if(open)return;hideTimer=window.setTimeout(hide,2000);}
+function onScroll(){show();scheduleHide();}
+function setOpen(next,focusBtn){
+  open=next;panel.hidden=!next;
+  btn.setAttribute("aria-expanded",next?"true":"false");
+  if(next){show();window.clearTimeout(hideTimer);}
+  else{if(focusBtn)btn.focus();scheduleHide();}
+}
+apply(current());
+window.addEventListener("scroll",onScroll,{passive:true});
+document.addEventListener("touchmove",function(e){if(wrap.contains(e.target))return;onScroll();},{passive:true});
+window.addEventListener("wheel",function(e){if(wrap.contains(e.target))return;onScroll();},{passive:true});
+btn.addEventListener("click",function(){setOpen(!open,false);});
+options.forEach(function(opt){
+  opt.addEventListener("click",function(e){apply(opt.getAttribute("data-theme-option"));setOpen(false,e.detail===0);});
+});
+document.addEventListener("pointerdown",function(e){if(open&&!wrap.contains(e.target))setOpen(false,false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open)setOpen(false,true);});
+wrap.addEventListener("focusin",function(){show();window.clearTimeout(hideTimer);});
+wrap.addEventListener("focusout",function(e){if(!wrap.contains(e.relatedTarget))scheduleHide();});
+})();
 </script>
 </body>
 </html>
