@@ -322,6 +322,7 @@ function nodeCard(n){
     +'<div class="main"><div class="hostname">'+esc(n.hostname)+"</div>"
     +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort))+"</span>"
     +'<span class="badge line">'+esc(String(n.proto).toUpperCase())+(n.port?":"+n.port:"")+"</span></div>"
+    +'<p class="sub mono">IP '+esc(n.ip)+"</p>"
     +(place?'<p class="place">'+esc(place)+"<span>IP 定位估算</span></p>":'<p class="place"><span>位置未知</span></p>')
     +'<p class="sub">延迟 '+(n.ping||"—")+"ms · 评分 "+Number(n.score||0).toLocaleString()+" · 会话 "+n.numSessions+" · 在线 "+fmtUptime(n.uptimeMs)
     +(n.connectMs!=null&&n.lastCheckOk?" · 实测连接 "+n.connectMs+"ms":"")+"</p>"
