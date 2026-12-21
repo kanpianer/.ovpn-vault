@@ -1,0 +1,7 @@
+/files/*.ovpn
+  Content-Type: application/x-openvpn-profile
+  Content-Disposition: attachment
+
+/files/ovpn-active.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment

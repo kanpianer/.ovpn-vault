@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ovpn 节点库</title>
+<meta name="description" content="VPN Gate 日本 / 美国 OpenVPN 节点，速度 ≥30 Mbps，定期验证存活，可下载 .ovpn 文件。">
+<style>
+:root{
+  color-scheme:light dark;
+  --cream:#f5f0eb; --ink:#2d2a24; --clay:#c86a4a;
+  --bg:color-mix(in srgb,var(--ink) 5%,var(--cream));
+  --surface:var(--cream);
+  --inset:color-mix(in srgb,var(--ink) 4%,var(--cream));
+  --chip:color-mix(in srgb,var(--ink) 7%,var(--cream));
+  --text:var(--ink); --on-text:var(--cream);
+  --dim:color-mix(in srgb,var(--ink) 72%,var(--cream));
+  --border:color-mix(in srgb,var(--ink) 9%,var(--cream));
+  --accent-tint:color-mix(in srgb,var(--clay) 15%,var(--cream));
+  --dead:color-mix(in srgb,var(--ink) 38%,var(--cream));
+  --shadow:0 1px 2px rgb(45 42 36/.04),0 10px 30px rgb(45 42 36/.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--ink);
+    --surface:color-mix(in srgb,var(--cream) 6%,var(--ink));
+    --inset:color-mix(in srgb,var(--cream) 4%,var(--ink));
+    --chip:color-mix(in srgb,var(--cream) 11%,var(--ink));
+    --text:var(--cream); --on-text:var(--ink);
+    --dim:color-mix(in srgb,var(--cream) 68%,var(--ink));
+    --border:color-mix(in srgb,var(--cream) 11%,var(--ink));
+    --accent-tint:color-mix(in srgb,var(--clay) 26%,var(--ink));
+    --dead:color-mix(in srgb,var(--cream) 38%,var(--ink));
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 32px) 16px 48px}
+@media(min-width:640px){main{padding-left:24px;padding-right:24px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow)}
+.pad{padding:20px}.pad-lg{padding:24px}
+.counts{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.count{display:flex;align-items:baseline;gap:6px}
+.count .lab{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+@media(min-width:640px){.count .lab{font-size:14px}}
+.dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:999px;background:var(--clay)}
+.dot.hollow{background:transparent;border:2px solid var(--dead)}
+.count .num{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.count .num.big{font-size:24px;color:var(--clay)}
+@media(min-width:640px){.count .num{font-size:24px}.count .num.big{font-size:30px}}
+.meta{margin-top:12px;font-size:12px;line-height:20px;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  padding:10px 18px;border-radius:999px;border:0;font-size:14px;line-height:20px;text-decoration:none;
+  transition:transform .15s ease,background-color .2s ease,color .2s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--text);color:var(--on-text);font-weight:600}
+.btn-soft{background:var(--chip);color:var(--text);font-weight:500}
+.btn-ghost{background:transparent;color:var(--dim);font-weight:500}
+.top-actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.tabs{position:relative;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;
+  border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:4px}
+.tabs .pill{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);
+  border-radius:999px;background:var(--text);transition:transform .32s cubic-bezier(.32,.72,0,1);pointer-events:none}
+.tabs.expired .pill{transform:translateX(100%)}
+.tabs button{position:relative;z-index:1;min-height:44px;border:0;border-radius:999px;background:transparent;
+  font-size:14px;font-weight:500;color:var(--dim);transition:color .3s ease}
+.tabs button[aria-selected="true"]{font-weight:600;color:var(--on-text)}
+.filters{margin-top:16px}
+.chiprow{margin-bottom:20px}
+.chiprow:last-child{margin-bottom:0}
+.chiprow .flab,.flab{display:block;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);font-size:14px;font-weight:500;color:var(--dim);
+  transition:background-color .2s ease,color .2s ease,transform .15s ease}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--on-text);font-weight:600}
+.geo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.field{width:100%;min-height:46px;border-radius:999px;border:1px solid transparent;background:var(--chip);
+  padding:10px 18px;font-size:14px;line-height:20px;min-width:0}
+.field::placeholder{color:var(--dim)}
+.searchrow{display:flex;align-items:center;gap:8px}
+.searchrow input{flex:1}
+.searchrow select{width:9rem;flex:none;padding-left:14px;padding-right:8px}
+.listhead{margin-top:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.listhead p{margin:0;font-size:14px;color:var(--dim)}
+.listhead p b{font-size:16px;color:var(--text)}
+.group{margin-top:32px}
+.group h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 4px;
+  font-size:18px;font-weight:600;letter-spacing:-.02em}
+.group h2 .n{border-radius:999px;background:var(--chip);padding:2px 10px;font-size:12px;font-weight:600}
+.group h2 .hint{width:100%;font-size:12px;font-weight:400;color:var(--dim)}
+ul.nodes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.node{padding:20px}
+.node .row{display:flex;align-items:flex-start;gap:12px}
+.node .sdot{margin-top:8px;width:10px;height:10px;flex:none;border-radius:999px;background:var(--clay)}
+.node .sdot.dead{background:transparent;border:2px solid var(--dead)}
+.node .sdot.unknown{background:var(--dead)}
+.node .main{min-width:0;flex:1}
+.hostname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;
+  letter-spacing:-.02em;word-break:break-all}
+.badges{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.badge{border-radius:999px;background:var(--chip);padding:4px 10px;font-size:12px;font-weight:600}
+.badge.line{background:transparent;border:1px solid var(--border);color:var(--dim);font-weight:400;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.place{margin:12px 0 0;font-size:14px;font-weight:500}
+.place span{margin-left:6px;font-size:12px;font-weight:400;color:var(--dim)}
+.sub{margin:6px 0 0;font-size:12px;line-height:20px;color:var(--dim)}
+.state{margin:6px 0 0;font-size:12px;line-height:20px}
+.state b{font-weight:600}.state .dim{color:var(--dim)}
+.speed{flex:none;text-align:right}
+.speed .v{font-size:24px;font-weight:600;line-height:28px;letter-spacing:-.02em}
+.speed .u{margin-top:2px;font-size:12px;color:var(--dim)}
+.node .actions{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.node .actions .spacer{margin-left:auto}
+.detail{margin-top:16px;animation:detail-in .25s ease}
+@keyframes detail-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.detail dl{margin:0;display:grid;grid-template-columns:7rem 1fr;gap:8px 12px;
+  border-radius:20px;background:var(--inset);padding:16px;font-size:14px}
+.detail dt{color:var(--dim)}
+.detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.empty{margin-top:16px;padding:56px 24px;text-align:center;font-size:14px;color:var(--dim)}
+footer{margin-top:40px;padding:0 8px;font-size:12px;line-height:20px;color:var(--dim)}
+footer .notes{max-height:80px;overflow:hidden}
+footer .notes.open{max-height:none}
+footer .notes p{margin:0}
+footer .notes.open p{margin-bottom:8px}
+footer a{color:inherit}
+footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surface)}
+#toTop{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:40;
+  width:48px;height:48px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:20px;line-height:1;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .15s ease}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){
+  .tabs .pill,.btn,.chip,#toTop{transition:none}
+  .detail{animation:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="card pad" aria-label="节点库总览">
+    <div class="counts">
+      <span class="count"><span class="lab"><span class="dot" aria-hidden="true"></span>存活</span><span class="num big" id="cActive">—</span></span>
+      <span class="count"><span class="lab">日本</span><span class="num" id="cJp">—</span></span>
+      <span class="count"><span class="lab">美国</span><span class="num" id="cUs">—</span></span>
+      <span class="count"><span class="lab"><span class="dot hollow" aria-hidden="true"></span>已失效</span><span class="num" id="cExpired">—</span></span>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-primary" id="zipBtn" href="files/ovpn-active.zip" download="ovpn-active.zip">整批下载存活节点</a>
+    </div>
+    <p class="meta" id="updatedAt">读取节点数据…</p>
+    <p class="meta" id="dailyLine" hidden></p>
+    <p class="meta" id="expiredLine" hidden></p>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="选择节点库">
+    <span class="pill" aria-hidden="true"></span>
+    <button type="button" role="tab" data-tab="active" aria-selected="true">存活库</button>
+    <button type="button" role="tab" data-tab="expired" aria-selected="false">已失效库</button>
+  </div>
+
+  <section class="card pad-lg filters" aria-label="分类筛选">
+    <div class="chiprow"><span class="flab">地区</span><div class="chips" data-filter="country">
+      <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-value="JP" aria-pressed="false">日本</button>
+      <button type="button" class="chip" data-value="US" aria-pressed="false">美国</button>
+    </div></div>
+    <div class="chiprow"><span class="flab">主机名</span><div class="chips" data-filter="prefix">
+      <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-value="public" aria-pressed="false">主机</button>
+      <button type="button" class="chip" data-value="vpn" aria-pressed="false">家宽</button>
+      <button type="button" class="chip" data-value="other" aria-pressed="false">其他</button>
+    </div></div>
+    <div class="chiprow"><span class="flab">协议</span><div class="chips" data-filter="proto">
+      <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-value="tcp" aria-pressed="false">TCP</button>
+      <button type="button" class="chip" data-value="udp" aria-pressed="false">UDP</button>
+    </div></div>
+    <div class="chiprow"><span class="flab">日志</span><div class="chips" data-filter="logType" id="logChips">
+      <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
+    </div></div>
+    <div class="geo">
+      <label><span class="flab" id="regionLabel">一级地区</span>
+        <select class="field" id="regionSel" aria-label="按一级地区筛选"><option value="all">全部</option></select></label>
+      <label><span class="flab">城市</span>
+        <select class="field" id="citySel" aria-label="按城市筛选"><option value="all">全部</option></select></label>
+    </div>
+    <div class="searchrow">
+      <input class="field" id="search" type="search" placeholder="搜主机名 / IP" aria-label="搜索主机名、IP、地名或运营者">
+      <select class="field" id="sort" aria-label="排序方式">
+        <option value="speed">速度快→慢</option>
+        <option value="score">评分高→低</option>
+        <option value="ping">延迟低→高</option>
+        <option value="connect">实测连接快→慢</option>
+        <option value="sessions">会话少→多</option>
+        <option value="uptime">在线久→新</option>
+      </select>
+    </div>
+  </section>
+
+  <div id="listWrap"><p class="card empty">读取节点库…</p></div>
+
+  <footer>
+    <div class="notes" id="footerNotes">
+      <p>VPN Gate 日本 / 美国节点，速度 ≥30 Mbps 才入库。每 24 小时下载新名单并逐个验证存活；失效的进已失效库，每 72 小时复检一次，再失效就剔除。</p>
+      <p>本站是静态展示页，数据由 Muse 定时同步到仓库后发布，页面本身不做检测，也不能手动更新，显示的是最近一次同步时的数据。</p>
+      <p>存活验证怎么做：TCP 节点用 check-host.net 的 3 个海外检测点真实连接 .ovpn 里的 OpenVPN 端口，全灭的换一批检测点复核一次才算失效；它证明端口收连接，不等于替你登录隧道测速。UDP 端口没法用通用探针验证，以「仍在 VPN Gate 最新名单里」为准，卡片上都标了方式。检测服务本身出问题时记「无结论」，不会误杀节点。</p>
+      <p>州/都道府县和城市是按节点 IP 在 ip-api.com 数据库里查的估算位置，家宽节点通常准到市，机房和官方机可能只是 IP 注册地；查不到显示未知，不影响存活验证和下载。</p>
+      <p>下载文件名是国别_地区缩写_P/V/O_IP.ovpn：美国用两字母州缩写，如 US_CA_V_76.88.245.7.ovpn；日本用三字母都道府县英文缩写，如东京都 JP_TKY_P_219.100.37.96.ovpn、神奈川 KNG、大阪 OSK。地区查不到时缩写处用 UNK。整批压缩包只含存活节点。</p>
+      <p>速度、延迟、评分、会话数等是 VPN Gate 名单自报的数字（个别速度明显虚高），名单最后见到时间在详情里。来源：<a href="https://www.vpngate.net/api/iphone/" target="_blank" rel="noreferrer">vpngate.net/api/iphone</a> · <a href="https://check-host.net" target="_blank" rel="noreferrer">check-host.net</a> · <a href="https://ip-api.com" target="_blank" rel="noreferrer">ip-api.com</a></p>
+    </div>
+    <button type="button" class="btn btn-soft" id="footerToggle" aria-expanded="false" aria-controls="footerNotes">展开</button>
+  </footer>
+</main>
+<button type="button" id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+"use strict";
+const state={tab:"active",country:"all",prefix:"all",proto:"all",logType:"all",region:"all",city:"all",sort:"speed",search:""};
+let DATA=null;
+const GROUPS=[
+  {key:"public",label:"主机",hint:"hostname 以 public 开头，多为筑波大学官方机，TCP 443"},
+  {key:"vpn",label:"家宽",hint:"hostname 以 vpn 开头，志愿者家宽/个人机，端口各异"},
+  {key:"other",label:"其他",hint:"hostname 既不是 public 也不是 vpn 开头"}
+];
+const SORTS={
+  speed:(a,b)=>b.speedBps-a.speedBps,
+  score:(a,b)=>b.score-a.score,
+  ping:(a,b)=>(a.ping||9999)-(b.ping||9999),
+  connect:(a,b)=>(a.connectMs??99999)-(b.connectMs??99999),
+  sessions:(a,b)=>a.numSessions-b.numSessions,
+  uptime:(a,b)=>b.uptimeMs-a.uptimeMs
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtTime(iso){if(!iso)return"—";return new Date(iso).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function fmtFull(iso){if(!iso)return"—";return new Date(iso).toLocaleString("zh-CN",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function fmtUptime(ms){if(!ms)return"—";const d=ms/86400000;if(d>=365)return(d/365).toFixed(1)+"年";if(d>=1)return Math.round(d)+"天";return Math.max(1,Math.round(ms/3600000))+"小时";}
+function fmtBytes(bytes){if(!bytes)return"—";const u=["B","KB","MB","GB","TB","PB"];let v=bytes,i=0;while(v>=1000&&i<u.length-1){v/=1000;i++;}return v.toFixed(v>=100?0:1)+" "+u[i];}
+function logLabel(t){const m=/^(\d+)\s*(weeks?|days?|months?)$/i.exec(String(t).trim());if(!m)return t;const u=m[2].toLowerCase();return "保留 "+m[1]+" "+(u.startsWith("week")?"周":u.startsWith("day")?"天":"个月");}
+function countOptions(values){
+  const counts=new Map();
+  for(const v of values)counts.set(v||"",(counts.get(v||"")||0)+1);
+  const known=[...counts.entries()].filter(([v])=>v)
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"zh-CN"))
+    .map(([v,n])=>[v,v+" ("+n+")"]);
+  const unknown=counts.get("")||0;
+  return unknown?[...known,["__unknown","未知 ("+unknown+")"]]:known;
+}
+function nodes(){return DATA?DATA.nodes:[];}
+function visible(){
+  const q=state.search.trim().toLowerCase();
+  return nodes()
+    .filter(n=>n.status===state.tab)
+    .filter(n=>state.country==="all"||n.countryShort===state.country)
+    .filter(n=>state.prefix==="all"||n.prefix===state.prefix)
+    .filter(n=>state.proto==="all"||n.proto===state.proto)
+    .filter(n=>state.logType==="all"||n.logType===state.logType)
+    .filter(n=>state.region==="all"||(state.region==="__unknown"?!n.region:n.region===state.region))
+    .filter(n=>state.city==="all"||(state.city==="__unknown"?!n.city:n.city===state.city))
+    .filter(n=>!q||n.hostname.toLowerCase().includes(q)||String(n.ip).includes(q)||
+      String(n.operator||"").toLowerCase().includes(q)||String(n.region||"").toLowerCase().includes(q)||
+      String(n.city||"").toLowerCase().includes(q))
+    .sort(SORTS[state.sort]||SORTS.speed);
+}
+function fillSelect(sel,options,value){
+  sel.innerHTML='<option value="all">全部</option>'+options.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+"</option>").join("");
+  sel.value=[...sel.options].some(o=>o.value===value)?value:"all";
+  return sel.value;
+}
+function refreshGeo(){
+  const pool=nodes().filter(n=>n.status===state.tab&&(state.country==="all"||n.countryShort===state.country));
+  $("regionLabel").textContent=state.country==="US"?"州":state.country==="JP"?"都道府县":"一级地区";
+  state.region=fillSelect($("regionSel"),countOptions(pool.map(n=>n.region)),state.region);
+  const cityPool=pool.filter(n=>state.region==="all"||(state.region==="__unknown"?!n.region:n.region===state.region));
+  state.city=fillSelect($("citySel"),countOptions(cityPool.map(n=>n.city)),state.city);
+}
+function detailRows(n){
+  const rows=[
+    ["IP",n.ip,1],
+    ["远程地址",n.remoteHost+(n.port?":"+n.port:"")+" ("+n.proto+")",1],
+    ["国家",(n.countryLong||"")+" ("+n.countryShort+")",0],
+    ["定位估算",(n.region||n.city)?[n.region,n.city].filter(Boolean).join(" · ")+"（按 IP 数据库估算）":"未知（IP 数据库没查到）",0],
+    ["日志",n.logType?logLabel(n.logType):"—",0],
+    ["运营者",n.operator||"—",0]
+  ];
+  if(n.message)rows.push(["留言",n.message,0]);
+  rows.push(
+    ["会话",String(n.numSessions),1],
+    ["累计用户",Number(n.totalUsers||0).toLocaleString(),1],
+    ["累计流量",fmtBytes(n.totalTraffic),1],
+    ["在线时长",fmtUptime(n.uptimeMs),0],
+    ["验证方式",n.checkMethod==="tcp"?"TCP 端口实连 (check-host.net)":n.checkMethod==="list"?"VPN Gate 名单 (UDP)":"—",0],
+    ["最近检测",n.lastCheckedAt?fmtFull(n.lastCheckedAt):"还没验证过",0],
+    ["首次入库",fmtFull(n.firstSeenAt),0],
+    ["名单最后见到",fmtFull(n.lastSeenAt),0]
+  );
+  if(n.expiredAt)rows.push(["进失效库",fmtFull(n.expiredAt),0]);
+  if(n.failCount>0)rows.push(["累计失效次数",String(n.failCount),1]);
+  rows.push(["文件名",n.filename,1]);
+  return rows.map(([k,v,mono])=>"<dt>"+esc(k)+'</dt><dd class="'+(mono?"mono":"")+'">'+esc(v)+"</dd>").join("");
+}
+function nodeCard(n){
+  const alive=n.status!=="expired"&&!!n.lastCheckOk;
+  const dead=n.status==="expired"||n.lastCheckOk===false;
+  const place=[n.region,n.city].filter(Boolean).join(" · ");
+  const stateLine=n.lastCheckedAt
+    ?'<b>'+(n.lastCheckOk==null?"未验证":n.lastCheckOk?"✓ 连通":"✕ 失效")+'</b> <span class="dim">'+esc(n.checkDetail||"")+" · "+fmtTime(n.lastCheckedAt)+"</span>"
+    :'<span class="dim">还没验证过</span>';
+  return '<li class="card node" data-hostname="'+esc(n.hostname)+'"><div class="row">'
+    +'<span class="sdot '+(alive?"":dead?"dead":"unknown")+'" aria-hidden="true"></span>'
+    +'<div class="main"><div class="hostname">'+esc(n.hostname)+"</div>"
+    +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort))+"</span>"
+    +'<span class="badge line">'+esc(String(n.proto).toUpperCase())+(n.port?":"+n.port:"")+"</span></div>"
+    +(place?'<p class="place">'+esc(place)+"<span>IP 定位估算</span></p>":'<p class="place"><span>位置未知</span></p>')
+    +'<p class="sub">延迟 '+(n.ping||"—")+"ms · 评分 "+Number(n.score||0).toLocaleString()+" · 会话 "+n.numSessions+" · 在线 "+fmtUptime(n.uptimeMs)
+    +(n.connectMs!=null&&n.lastCheckOk?" · 实测连接 "+n.connectMs+"ms":"")+"</p>"
+    +'<p class="state">'+stateLine+"</p></div>"
+    +'<div class="speed"><div class="v">'+Math.round(n.speedBps/1000000).toLocaleString()+'</div><div class="u">Mbps</div></div></div>'
+    +'<div class="actions"><a class="btn btn-primary" href="files/'+encodeURIComponent(n.filename)+'" download="'+esc(n.filename)
+    +'" aria-label="下载 '+esc(n.hostname)+" 的 ovpn 文件 "+esc(n.filename)+'">下载 .ovpn</a>'
+    +'<span class="spacer"></span><button type="button" class="btn btn-ghost detail-btn" aria-expanded="false" aria-label="'
+    +esc(n.hostname)+' 详情">详情</button></div>'
+    +'<div class="detail" hidden><dl>'+detailRows(n)+"</dl></div></li>";
+}
+function render(){
+  if(!DATA)return;
+  refreshGeo();
+  const list=visible();
+  const wrap=$("listWrap");
+  if(!list.length){
+    wrap.innerHTML='<p class="card empty">'+(state.tab==="expired"&&!nodes().some(n=>n.status==="expired")
+      ?"已失效库是空的，存活库里的节点上次验证都连得上。":"这个分类下没有节点，换个筛选看看。")+"</p>";
+    return;
+  }
+  let html='<div class="listhead"><p>当前列表 <b id="visibleCount">'+list.length+"</b> 个</p></div>";
+  if(state.prefix==="all"){
+    for(const g of GROUPS){
+      const part=list.filter(n=>n.prefix===g.key);
+      if(!part.length)continue;
+      html+='<section class="group" data-group="'+g.key+'"><h2>'+g.label+' <span class="n">'+part.length+'</span><span class="hint">'+g.hint+'</span></h2><ul class="nodes">'
+        +part.map(nodeCard).join("")+"</ul></section>";
+    }
+  }else{
+    html+='<section class="group"><ul class="nodes">'+list.map(nodeCard).join("")+"</ul></section>";
+  }
+  wrap.innerHTML=html;
+  wrap.querySelectorAll(".detail-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const detail=btn.closest(".node").querySelector(".detail");
+      const open=detail.hidden;
+      detail.hidden=!open;
+      btn.setAttribute("aria-expanded",String(open));
+      btn.textContent=open?"收起详情":"详情";
+    });
+  });
+}
+function setPressed(container,value){
+  container.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.value===value)));
+}
+document.querySelectorAll("[data-filter]").forEach(box=>{
+  box.addEventListener("click",e=>{
+    const btn=e.target.closest(".chip");if(!btn)return;
+    const key=box.dataset.filter;
+    state[key]=btn.dataset.value;
+    setPressed(box,btn.dataset.value);
+    if(key==="country"){state.region="all";state.city="all";}
+    render();
+  });
+});
+$("tabs").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-tab]");if(!btn)return;
+  state.tab=btn.dataset.tab;state.region="all";state.city="all";
+  $("tabs").classList.toggle("expired",state.tab==="expired");
+  document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));
+  render();
+});
+$("regionSel").addEventListener("change",e=>{state.region=e.target.value;state.city="all";render();});
+$("citySel").addEventListener("change",e=>{state.city=e.target.value;render();});
+$("search").addEventListener("input",e=>{state.search=e.target.value;render();});
+$("sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
+$("footerToggle").addEventListener("click",()=>{
+  const notes=$("footerNotes"),open=!notes.classList.contains("open");
+  notes.classList.toggle("open",open);
+  $("footerToggle").setAttribute("aria-expanded",String(open));
+  $("footerToggle").textContent=open?"收起":"展开";
+});
+const toTop=$("toTop");
+addEventListener("scroll",()=>toTop.classList.toggle("show",scrollY>400),{passive:true});
+toTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+
+fetch("data/nodes.json",{cache:"no-cache"})
+  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(data=>{
+    DATA=data;
+    $("cActive").textContent=data.counts.active;
+    $("cJp").textContent=data.counts.jp;
+    $("cUs").textContent=data.counts.us;
+    $("cExpired").textContent=data.counts.expired;
+    $("zipBtn").textContent="整批下载存活节点 ("+data.counts.active+" 个)";
+    $("updatedAt").textContent="数据更新时间："+fmtFull(data.dataUpdatedAt||data.generatedAt)
+      +" · 同步时间："+fmtFull(data.generatedAt);
+    if(data.daily){$("dailyLine").hidden=false;$("dailyLine").textContent="每日轮（"+fmtTime(data.daily.at)+"）："+data.daily.text;}
+    if(data.expiredRun){$("expiredLine").hidden=false;$("expiredLine").textContent="失效库轮（"+fmtTime(data.expiredRun.at)+"）："+data.expiredRun.text;}
+    const logs=[...new Set(data.nodes.map(n=>n.logType).filter(Boolean))];
+    $("logChips").innerHTML='<button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>'
+      +logs.map(t=>'<button type="button" class="chip" data-value="'+esc(t)+'" aria-pressed="false">'+esc(logLabel(t))+"</button>").join("");
+    document.querySelectorAll("#tabs [data-tab]").forEach(b=>{
+      b.textContent=(b.dataset.tab==="active"?"存活库 ":"已失效库 ")
+        +(b.dataset.tab==="active"?data.counts.active:data.counts.expired);
+    });
+    render();
+  })
+  .catch(()=>{$("listWrap").innerHTML='<p class="card empty">节点数据读不出来，请稍后重新打开。</p>';
+    $("updatedAt").textContent="节点数据读取失败";});
+</script>
+</body>
+</html>
