@@ -451,7 +451,7 @@ function nodeCard(n){
   return '<li class="card node" data-hostname="'+esc(n.hostname)+'"><div class="row">'
     +'<span class="sdot '+(alive?"":dead?"dead":"unknown")+'" aria-hidden="true"></span>'
     +'<div class="main"><div class="hostrow"><div class="hostname">'+esc(n.hostname)+"</div>"+starHtml(n)+"</div>"
-    +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort))+"</span>"
+    +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort+" "+(n.countryLong||"")))+"</span>"
     +'<span class="badge line">'+esc(String(n.proto).toUpperCase())+(n.port?":"+n.port:"")+"</span></div>"
     +'<p class="sub mono">IP '+esc(n.ip)+"</p>"
     +(place?'<p class="place">'+esc(place)+"<span>IP 定位估算</span></p>":'<p class="place"><span>位置未知</span></p>')
