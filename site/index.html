@@ -143,6 +143,26 @@ footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surf
   opacity:0;pointer-events:none;transition:opacity .25s ease,transform .15s ease}
 #toTop.show{opacity:1;pointer-events:auto}
 #toTop:active{transform:scale(.95)}
+@media(max-width:639px){
+  .filters{padding:18px}
+  .filters .flab{display:none}
+  .chiprow{margin-bottom:12px}
+  .chips{gap:7px}
+  .chip{min-height:38px;padding:7px 15px}
+  .geo{margin-bottom:12px;gap:10px}
+  .searchrow{gap:10px}
+}
+@media(min-width:640px){
+  .filters{padding:22px 24px}
+  .chiprow{display:grid;grid-template-columns:64px 1fr;align-items:center;margin-bottom:14px}
+  .chiprow .flab{margin:0}
+  .chips{gap:7px}
+  .chip{min-height:36px;padding:6px 14px;font-size:13.5px}
+  .chip:hover{border-color:var(--clay);color:var(--text)}
+  .geo,.searchrow{margin-left:64px}
+  .geo{margin-bottom:14px}
+  .geo .flab{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   .tabs .pill,.btn,.chip,#toTop{transition:none}
   .detail{animation:none}
@@ -194,9 +214,9 @@ footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surf
     </div></div>
     <div class="geo">
       <label><span class="flab" id="regionLabel">一级地区</span>
-        <select class="field" id="regionSel" aria-label="按一级地区筛选"><option value="all">全部</option></select></label>
+        <select class="field" id="regionSel" aria-label="按一级地区筛选"><option value="all">一级地区 · 全部</option></select></label>
       <label><span class="flab">城市</span>
-        <select class="field" id="citySel" aria-label="按城市筛选"><option value="all">全部</option></select></label>
+        <select class="field" id="citySel" aria-label="按城市筛选"><option value="all">城市 · 全部</option></select></label>
     </div>
     <div class="searchrow">
       <input class="field" id="search" type="search" placeholder="搜主机名 / IP" aria-label="搜索主机名、IP、地名或运营者">
@@ -280,17 +300,17 @@ function visible(){
       String(n.city||"").toLowerCase().includes(q))
     .sort(SORTS[state.sort]||SORTS.speed);
 }
-function fillSelect(sel,options,value){
-  sel.innerHTML='<option value="all">全部</option>'+options.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+"</option>").join("");
+function fillSelect(sel,options,value,placeholder){
+  sel.innerHTML='<option value="all">'+esc(placeholder)+'</option>'+options.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+"</option>").join("");
   sel.value=[...sel.options].some(o=>o.value===value)?value:"all";
   return sel.value;
 }
 function refreshGeo(){
   const pool=nodes().filter(n=>n.status===state.tab&&(state.country==="all"||n.countryShort===state.country));
   $("regionLabel").textContent=state.country==="US"?"州":state.country==="JP"?"都道府县":"一级地区";
-  state.region=fillSelect($("regionSel"),countOptions(pool.map(n=>n.region)),state.region);
+  state.region=fillSelect($("regionSel"),countOptions(pool.map(n=>n.region)),state.region,$("regionLabel").textContent+" · 全部");
   const cityPool=pool.filter(n=>state.region==="all"||(state.region==="__unknown"?!n.region:n.region===state.region));
-  state.city=fillSelect($("citySel"),countOptions(cityPool.map(n=>n.city)),state.city);
+  state.city=fillSelect($("citySel"),countOptions(cityPool.map(n=>n.city)),state.city,"城市 · 全部");
 }
 function detailRows(n){
   const rows=[
