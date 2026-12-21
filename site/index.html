@@ -265,6 +265,7 @@ html[data-theme]:not([data-theme="default"]){
       <span class="count"><span class="lab"><span class="dot" aria-hidden="true"></span>存活</span><span class="num big" id="cActive">—</span></span>
       <span class="count"><span class="lab">日本</span><span class="num" id="cJp">—</span></span>
       <span class="count"><span class="lab">美国</span><span class="num" id="cUs">—</span></span>
+      <span class="count"><span class="lab">其他</span><span class="num" id="cOther">—</span></span>
       <span class="count"><span class="lab"><span class="dot hollow" aria-hidden="true"></span>已失效</span><span class="num" id="cExpired">—</span></span>
     </div>
     <div class="top-actions">
@@ -286,6 +287,7 @@ html[data-theme]:not([data-theme="default"]){
       <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
       <button type="button" class="chip" data-value="JP" aria-pressed="false">日本</button>
       <button type="button" class="chip" data-value="US" aria-pressed="false">美国</button>
+      <button type="button" class="chip" data-value="other" aria-pressed="false">其他</button>
     </div></div>
     <div class="chiprow"><span class="flab">主机名</span><div class="chips" data-filter="prefix">
       <button type="button" class="chip" data-value="all" aria-pressed="true">全部</button>
@@ -391,7 +393,7 @@ function visible(){
   const q=state.search.trim().toLowerCase();
   return nodes()
     .filter(n=>n.status===state.tab)
-    .filter(n=>state.country==="all"||n.countryShort===state.country)
+    .filter(n=>state.country==="all"||(state.country==="other"?(n.countryShort!=="JP"&&n.countryShort!=="US"):n.countryShort===state.country))
     .filter(n=>state.prefix==="all"||n.prefix===state.prefix)
     .filter(n=>state.proto==="all"||n.proto===state.proto)
     .filter(n=>state.logType==="all"||n.logType===state.logType)
@@ -408,7 +410,7 @@ function fillSelect(sel,options,value,placeholder){
   return sel.value;
 }
 function refreshGeo(){
-  const pool=nodes().filter(n=>n.status===state.tab&&(state.country==="all"||n.countryShort===state.country));
+  const pool=nodes().filter(n=>n.status===state.tab&&(state.country==="all"||(state.country==="other"?(n.countryShort!=="JP"&&n.countryShort!=="US"):n.countryShort===state.country)));
   $("regionLabel").textContent=state.country==="US"?"州":state.country==="JP"?"都道府县":"一级地区";
   state.region=fillSelect($("regionSel"),countOptions(pool.map(n=>n.region)),state.region,$("regionLabel").textContent+" · 全部");
   const cityPool=pool.filter(n=>state.region==="all"||(state.region==="__unknown"?!n.region:n.region===state.region));
@@ -548,6 +550,7 @@ fetch("data/nodes.json",{cache:"no-cache"})
     $("cActive").textContent=data.counts.active;
     $("cJp").textContent=data.counts.jp;
     $("cUs").textContent=data.counts.us;
+    $("cOther").textContent=data.nodes.filter(n=>n.status==="active"&&n.countryShort!=="JP"&&n.countryShort!=="US").length;
     $("cExpired").textContent=data.counts.expired;
     $("zipBtn").textContent="整批下载存活节点 ("+data.counts.active+" 个)";
     $("updatedAt").textContent="数据更新时间："+fmtFull(data.dataUpdatedAt||data.generatedAt)
