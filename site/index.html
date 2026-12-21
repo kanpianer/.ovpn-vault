@@ -24,32 +24,33 @@ for(var i=0;i<metas.length;i++)metas[i].setAttribute("content",themeBg[theme]);
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
 <style>
+/* 默认主题与 Space 一致 */
 :root{
   color-scheme:light dark;
-  --cream:#faf5ef; --ink:#3d2c22; --clay:#b5654a; --sand:#d4a373; --earth:#7a6350; --olive:#8b9d77;
-  --bg:color-mix(in srgb,var(--sand) 30%,var(--cream));
-  --surface:var(--cream);
-  --inset:color-mix(in srgb,var(--sand) 14%,var(--cream));
-  --chip:color-mix(in srgb,var(--sand) 20%,var(--cream));
-  --text:var(--ink); --on-text:var(--cream);
-  --dim:var(--earth);
-  --border:color-mix(in srgb,var(--sand) 48%,var(--cream));
-  --accent-tint:color-mix(in srgb,var(--clay) 15%,var(--cream));
-  --dead:color-mix(in srgb,var(--earth) 55%,var(--cream));
-  --shadow:0 1px 2px rgb(181 101 74/.06),0 10px 30px rgb(181 101 74/.10);
+  --cream:#ffffff; --ink:#141c24; --clay:#1e5a96; --sand:#eef2f5; --earth:#526475; --olive:#14713a;
+  --bg:#f2f4f6;
+  --surface:#ffffff;
+  --inset:#eef2f5;
+  --chip:#eef2f5;
+  --text:#141c24; --on-text:#ffffff;
+  --dim:#526475;
+  --border:#e7edf2;
+  --accent-tint:color-mix(in srgb,#1e5a96 12%,#ffffff);
+  --dead:#8a99a8;
+  --shadow:0 1px 2px rgb(20 28 36/.05),0 10px 30px rgb(20 28 36/.08);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --clay:#cd8266;
-    --bg:color-mix(in srgb,var(--ink) 62%,var(--earth));
-    --surface:color-mix(in srgb,var(--earth) 42%,var(--ink));
-    --inset:color-mix(in srgb,var(--earth) 30%,var(--ink));
-    --chip:color-mix(in srgb,var(--earth) 55%,var(--ink));
-    --text:var(--cream); --on-text:var(--cream);
-    --dim:color-mix(in srgb,var(--sand) 72%,var(--cream));
-    --border:color-mix(in srgb,var(--sand) 30%,var(--ink));
-    --accent-tint:color-mix(in srgb,var(--clay) 26%,var(--ink));
-    --dead:color-mix(in srgb,var(--cream) 38%,var(--ink));
+    --cream:#131e29; --ink:#edf3f8; --clay:#8abde6; --sand:#1a2836; --earth:#a9bccb; --olive:#4cc38a;
+    --bg:#0c1218;
+    --surface:#131e29;
+    --inset:#1a2836;
+    --chip:#1a2836;
+    --text:#edf3f8; --on-text:#0c1218;
+    --dim:#a9bccb;
+    --border:#223243;
+    --accent-tint:color-mix(in srgb,#8abde6 18%,#0c1218);
+    --dead:#71879a;
     --shadow:none;
   }
 }
@@ -64,6 +65,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
 @media(min-width:640px){main{padding-left:24px;padding-right:24px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow)}
 .pad{padding:20px}.pad-lg{padding:24px}
+.expired-count{color:var(--dead)}
 .counts{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
 .count{display:flex;align-items:baseline;gap:6px}
 .count .lab{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
@@ -163,13 +165,12 @@ footer .notes p{margin:0}
 footer .notes.open p{margin-bottom:8px}
 footer a{color:inherit}
 footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surface)}
-#toTop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:40;
-  width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
-  border:1px solid color-mix(in srgb,var(--text) 16%,transparent);
-  background:color-mix(in srgb,var(--surface) 72%,transparent);
-  color:var(--text);font-size:20px;line-height:1;
-  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 40%,transparent),0 8px 32px -12px color-mix(in srgb,var(--text) 30%,transparent);
-  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+#toTop{position:fixed;right:max(16px,calc(50vw - 336px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:40;
+  width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text);font-size:18px;line-height:1;
+  box-shadow:var(--shadow);
   opacity:0;pointer-events:none;transition:opacity .25s ease,transform .15s ease}
 #toTop.show{opacity:1;pointer-events:auto}
 #toTop:active{transform:scale(.95)}
@@ -262,11 +263,11 @@ html[data-theme]:not([data-theme="default"]){
 <main>
   <section class="card pad" aria-label="节点库总览">
     <div class="counts">
-      <span class="count"><span class="lab"><span class="dot" aria-hidden="true"></span>存活</span><span class="num big" id="cActive">—</span></span>
+      <span class="count"><span class="lab">存活</span><span class="num big" id="cActive">—</span></span>
       <span class="count"><span class="lab">日</span><span class="num" id="cJp">—</span></span>
       <span class="count"><span class="lab">美</span><span class="num" id="cUs">—</span></span>
       <span class="count"><span class="lab">其他</span><span class="num" id="cOther">—</span></span>
-      <span class="count"><span class="lab"><span class="dot hollow" aria-hidden="true"></span>失效</span><span class="num" id="cExpired">—</span></span>
+      <span class="count expired-count"><span class="lab">失效</span><span class="num" id="cExpired">—</span></span>
     </div>
     <div class="top-actions">
       <a class="btn btn-primary" id="zipBtn" href="files/ovpn-active.zip" download="ovpn-active.zip">整批下载存活节点</a>
@@ -339,7 +340,7 @@ html[data-theme]:not([data-theme="default"]){
 </main>
 <div class="theme-switch" id="themeSwitch">
 <div class="theme-panel" id="themePanel" role="group" aria-label="主题选项" hidden>
-<button type="button" class="theme-option" data-theme-option="default" aria-pressed="true"><span class="theme-swatches" aria-hidden="true"><i style="background:#b5654a"></i><i style="background:#faf5ef"></i><i style="background:#d4a373"></i><i style="background:#7a6350"></i><i style="background:#8b9d77"></i><i style="background:#8fb86a"></i></span><span class="t-name">默认</span><span class="t-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-theme-option="default" aria-pressed="true"><span class="theme-swatches" aria-hidden="true"><i style="background:#141c24"></i><i style="background:#f2f4f6"></i><i style="background:#eef2f5"></i><i style="background:#526475"></i><i style="background:#14713a"></i><i style="background:#1e5a96"></i></span><span class="t-name">默认</span><span class="t-check" aria-hidden="true">✓</span></button>
 <button type="button" class="theme-option" data-theme-option="natural" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#5c4033"></i><i style="background:#faf6f1"></i><i style="background:#e9e0d4"></i><i style="background:#8b9d77"></i><i style="background:#d4a373"></i><i style="background:#75a191"></i></span><span class="t-name">自然有机风</span><span class="t-check" aria-hidden="true">✓</span></button>
 <button type="button" class="theme-option" data-theme-option="mono" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#111111"></i><i style="background:#fafafa"></i><i style="background:#444444"></i><i style="background:#666666"></i><i style="background:#999999"></i><i style="background:#e5e5e5"></i></span><span class="t-name">单色极简</span><span class="t-check" aria-hidden="true">✓</span></button>
 <button type="button" class="theme-option" data-theme-option="medieval" aria-pressed="false"><span class="theme-swatches" aria-hidden="true"><i style="background:#f0e6d0"></i><i style="background:#8b1a1a"></i><i style="background:#c9a74e"></i><i style="background:#3d2b1f"></i><i style="background:#2d4a2d"></i><i style="background:#6bc15e"></i></span><span class="t-name">中世纪手抄本</span><span class="t-check" aria-hidden="true">✓</span></button>
