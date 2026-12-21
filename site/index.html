@@ -8,27 +8,28 @@
 <style>
 :root{
   color-scheme:light dark;
-  --cream:#f6ede4; --ink:#35231b; --clay:#b85a36;
-  --bg:color-mix(in srgb,var(--ink) 5%,var(--cream));
+  --cream:#faf5ef; --ink:#3d2c22; --clay:#b5654a; --sand:#d4a373; --earth:#7a6350; --olive:#8b9d77;
+  --bg:color-mix(in srgb,var(--sand) 30%,var(--cream));
   --surface:var(--cream);
-  --inset:color-mix(in srgb,var(--ink) 4%,var(--cream));
-  --chip:color-mix(in srgb,var(--ink) 7%,var(--cream));
+  --inset:color-mix(in srgb,var(--sand) 14%,var(--cream));
+  --chip:color-mix(in srgb,var(--sand) 20%,var(--cream));
   --text:var(--ink); --on-text:var(--cream);
-  --dim:color-mix(in srgb,var(--ink) 72%,var(--cream));
-  --border:color-mix(in srgb,var(--ink) 9%,var(--cream));
+  --dim:var(--earth);
+  --border:color-mix(in srgb,var(--sand) 48%,var(--cream));
   --accent-tint:color-mix(in srgb,var(--clay) 15%,var(--cream));
-  --dead:color-mix(in srgb,var(--ink) 38%,var(--cream));
-  --shadow:0 1px 2px rgb(53 35 27/.04),0 10px 30px rgb(53 35 27/.05);
+  --dead:color-mix(in srgb,var(--earth) 55%,var(--cream));
+  --shadow:0 1px 2px rgb(181 101 74/.06),0 10px 30px rgb(181 101 74/.10);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:var(--ink);
-    --surface:color-mix(in srgb,var(--cream) 6%,var(--ink));
-    --inset:color-mix(in srgb,var(--cream) 4%,var(--ink));
-    --chip:color-mix(in srgb,var(--cream) 11%,var(--ink));
-    --text:var(--cream); --on-text:var(--ink);
-    --dim:color-mix(in srgb,var(--cream) 68%,var(--ink));
-    --border:color-mix(in srgb,var(--cream) 11%,var(--ink));
+    --clay:#cd8266;
+    --bg:color-mix(in srgb,var(--ink) 62%,var(--earth));
+    --surface:color-mix(in srgb,var(--earth) 42%,var(--ink));
+    --inset:color-mix(in srgb,var(--earth) 30%,var(--ink));
+    --chip:color-mix(in srgb,var(--earth) 55%,var(--ink));
+    --text:var(--cream); --on-text:var(--cream);
+    --dim:color-mix(in srgb,var(--sand) 72%,var(--cream));
+    --border:color-mix(in srgb,var(--sand) 30%,var(--ink));
     --accent-tint:color-mix(in srgb,var(--clay) 26%,var(--ink));
     --dead:color-mix(in srgb,var(--cream) 38%,var(--ink));
     --shadow:none;
@@ -49,7 +50,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
 .count{display:flex;align-items:baseline;gap:6px}
 .count .lab{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
 @media(min-width:640px){.count .lab{font-size:14px}}
-.dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:999px;background:var(--clay)}
+.dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:999px;background:var(--olive)}
 .dot.hollow{background:transparent;border:2px solid var(--dead)}
 .count .num{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .count .num.big{font-size:24px;color:var(--clay)}
@@ -59,14 +60,14 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
   padding:10px 18px;border-radius:999px;border:0;font-size:14px;line-height:20px;text-decoration:none;
   transition:transform .15s ease,background-color .2s ease,color .2s ease}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:var(--text);color:var(--on-text);font-weight:600}
+.btn-primary{background:var(--clay);color:var(--cream);font-weight:600}
 .btn-soft{background:var(--chip);color:var(--text);font-weight:500}
 .btn-ghost{background:transparent;color:var(--dim);font-weight:500}
 .top-actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
 .tabs{position:relative;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;
   border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:4px}
 .tabs .pill{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);
-  border-radius:999px;background:var(--text);transition:transform .32s cubic-bezier(.32,.72,0,1);pointer-events:none}
+  border-radius:999px;background:var(--clay);transition:transform .32s cubic-bezier(.32,.72,0,1);pointer-events:none}
 .tabs.expired .pill{transform:translateX(100%)}
 .tabs button{position:relative;z-index:1;min-height:44px;border:0;border-radius:999px;background:transparent;
   font-size:14px;font-weight:500;color:var(--dim);transition:color .3s ease}
@@ -80,7 +81,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
   background:var(--surface);font-size:14px;font-weight:500;color:var(--dim);
   transition:background-color .2s ease,color .2s ease,transform .15s ease}
 .chip:active{transform:scale(.97)}
-.chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--on-text);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--clay);border-color:var(--clay);color:var(--cream);font-weight:600}
 .geo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
 .field{width:100%;height:46px;min-height:46px;border-radius:999px;border:1px solid transparent;background:var(--chip);
   padding:10px 18px;font-size:14px;line-height:20px;min-width:0}
@@ -101,7 +102,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
 ul.nodes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
 .node{padding:20px}
 .node .row{display:flex;align-items:flex-start;gap:12px}
-.node .sdot{margin-top:8px;width:10px;height:10px;flex:none;border-radius:999px;background:var(--clay)}
+.node .sdot{margin-top:8px;width:10px;height:10px;flex:none;border-radius:999px;background:var(--olive)}
 .node .sdot.dead{background:transparent;border:2px solid var(--dead)}
 .node .sdot.unknown{background:var(--dead)}
 .node .main{min-width:0;flex:1}
