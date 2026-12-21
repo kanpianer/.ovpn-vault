@@ -103,6 +103,11 @@ ul.nodes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
 .node .sdot.dead{background:transparent;border:2px solid var(--dead)}
 .node .sdot.unknown{background:var(--dead)}
 .node .main{min-width:0;flex:1}
+.hostrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.stars{display:inline-flex;gap:1px}
+.star{border:0;background:none;padding:2px 1px;font-size:16px;line-height:1;color:var(--dim);opacity:.45;cursor:pointer;transition:transform .15s ease,opacity .15s ease,color .15s ease}
+.star.on{color:var(--clay);opacity:1}
+.star:active{transform:scale(1.35)}
 .hostname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;
   letter-spacing:-.02em;word-break:break-all}
 .badges{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
@@ -204,6 +209,7 @@ footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surf
         <option value="connect">实测连接快→慢</option>
         <option value="sessions">会话少→多</option>
         <option value="uptime">在线久→新</option>
+        <option value="rating">我的打分高→低</option>
       </select>
     </div>
   </section>
@@ -239,8 +245,11 @@ const SORTS={
   ping:(a,b)=>(a.ping||9999)-(b.ping||9999),
   connect:(a,b)=>(a.connectMs??99999)-(b.connectMs??99999),
   sessions:(a,b)=>a.numSessions-b.numSessions,
-  uptime:(a,b)=>b.uptimeMs-a.uptimeMs
+  uptime:(a,b)=>b.uptimeMs-a.uptimeMs,
+  rating:(a,b)=>(RATINGS[b.hostname]||0)-(RATINGS[a.hostname]||0)||b.speedBps-a.speedBps
 };
+let RATINGS={};try{RATINGS=JSON.parse(localStorage.getItem("ovpn-ratings")||"{}");}catch(e){RATINGS={};}
+function starHtml(n){const r=RATINGS[n.hostname]||0;let h='<span class="stars" role="radiogroup" aria-label="给 '+esc(n.hostname)+' 打分">';for(let i=1;i<=5;i++)h+='<button type="button" class="star'+(i<=r?" on":"")+'" data-star="'+i+'" data-host="'+esc(n.hostname)+'" role="radio" aria-checked="'+(i===r)+'" aria-label="'+i+' 星">★</button>';return h+"</span>";}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fmtTime(iso){if(!iso)return"—";return new Date(iso).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
@@ -319,7 +328,7 @@ function nodeCard(n){
     :'<span class="dim">还没验证过</span>';
   return '<li class="card node" data-hostname="'+esc(n.hostname)+'"><div class="row">'
     +'<span class="sdot '+(alive?"":dead?"dead":"unknown")+'" aria-hidden="true"></span>'
-    +'<div class="main"><div class="hostname">'+esc(n.hostname)+"</div>"
+    +'<div class="main"><div class="hostrow"><div class="hostname">'+esc(n.hostname)+"</div>"+starHtml(n)+"</div>"
     +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort))+"</span>"
     +'<span class="badge line">'+esc(String(n.proto).toUpperCase())+(n.port?":"+n.port:"")+"</span></div>"
     +'<p class="sub mono">IP '+esc(n.ip)+"</p>"
@@ -356,6 +365,18 @@ function render(){
     html+='<section class="group"><ul class="nodes">'+list.map(nodeCard).join("")+"</ul></section>";
   }
   wrap.innerHTML=html;
+  wrap.querySelectorAll(".star").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const host=btn.dataset.host,val=Number(btn.dataset.star);
+      if((RATINGS[host]||0)===val)delete RATINGS[host];else RATINGS[host]=val;
+      try{localStorage.setItem("ovpn-ratings",JSON.stringify(RATINGS));}catch(e){}
+      const r=RATINGS[host]||0;
+      btn.closest(".stars").querySelectorAll(".star").forEach(b=>{
+        b.classList.toggle("on",Number(b.dataset.star)<=r);
+        b.setAttribute("aria-checked",String(Number(b.dataset.star)===r));
+      });
+    });
+  });
   wrap.querySelectorAll(".detail-btn").forEach(btn=>{
     btn.addEventListener("click",()=>{
       const detail=btn.closest(".node").querySelector(".detail");
