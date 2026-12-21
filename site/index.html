@@ -168,15 +168,20 @@ footer .notes p{margin:0}
 footer .notes.open p{margin-bottom:8px}
 footer a{color:inherit}
 footer .btn{margin-top:12px;border:1px solid var(--border);background:var(--surface)}
-#toTop{position:fixed;right:max(16px,calc(50vw - 336px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:40;
-  width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--border);
-  background:var(--surface);
-  color:var(--text);font-size:18px;line-height:1;
-  box-shadow:var(--shadow);
-  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .15s ease}
-#toTop.show{opacity:1;pointer-events:auto}
-#toTop:active{transform:scale(.95)}
+#toTop{--progress:0deg;--progress-color:#141c24;--glass-bg:rgba(255,255,255,.55);--glass-border:rgba(255,255,255,.65);--glass-shadow:0 8px 32px -12px rgba(20,28,36,.25),0 2px 8px rgba(20,28,36,.06);--to-top-face:#f9fafb;--to-top-face-hover:#ffffff;
+  position:fixed;right:max(16px,calc(50vw - 336px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:40;
+  width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  background-image:linear-gradient(var(--to-top-face),var(--to-top-face)),conic-gradient(from 0deg,var(--progress-color) 0 var(--progress),var(--glass-border) var(--progress) 1turn);
+  background-origin:padding-box,border-box;background-clip:padding-box,border-box;background-repeat:no-repeat;background-color:transparent;
+  color:var(--text);border:2px solid transparent;box-shadow:var(--glass-shadow);
+  opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);transition:opacity .2s ease,transform .2s ease}
+@media (prefers-color-scheme:dark){#toTop{--progress-color:#ffffff;--glass-bg:rgba(19,30,41,.52);--glass-border:rgba(237,243,248,.14);--glass-shadow:0 8px 32px -12px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);--to-top-face:#101821;--to-top-face-hover:#26313d}}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){#toTop{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}}
+#toTop.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+#toTop:active{transform:scale(.96)}
+@media (hover:hover){#toTop:hover{--to-top-face:var(--to-top-face-hover)}}
+@supports (background-clip:border-area){#toTop{--to-top-face:var(--glass-bg);background-clip:padding-box,border-area}@media (hover:hover){#toTop:hover{--to-top-face:var(--glass-bg)}}}
+#toTop svg{width:20px;height:20px;display:block}
 @media(max-width:639px){
   .filters{padding:18px}
   .filters .flab{display:none}
@@ -354,7 +359,7 @@ html[data-theme]:not([data-theme="default"]){
 </div>
 <button type="button" class="theme-btn" id="themeBtn" aria-label="切换主题" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c-1.4 0-2-1-2-2.1 0-1.3 1-1.9 2.3-1.9H15a6 6 0 0 0 6-6"/></svg></button>
 </div>
-<button type="button" id="toTop" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+<button type="button" id="toTop" aria-label="回到顶部"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
 
 <script>
 "use strict";
@@ -543,9 +548,13 @@ $("footerToggle").addEventListener("click",()=>{
   $("footerToggle").setAttribute("aria-expanded",String(open));
   $("footerToggle").textContent=open?"收起":"展开";
 });
-const toTop=$("toTop");
-addEventListener("scroll",()=>toTop.classList.toggle("show",scrollY>400),{passive:true});
-toTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+const toTop=$("toTop");let lastProgress="";
+function updateToTop(){const el=document.scrollingElement||document.documentElement;const vv=window.visualViewport?window.visualViewport.pageTop||0:0;const top=Math.max(window.scrollY||0,el?el.scrollTop:0,document.body?document.body.scrollTop:0,vv);toTop.classList.toggle("show",top>400);const max=Math.max(el?el.scrollHeight:0,document.body?document.body.scrollHeight:0)-window.innerHeight;const progress=max>0?Math.min(1,Math.max(0,top/max)):0;const value=(progress*360).toFixed(2)+"deg";if(value!==lastProgress){lastProgress=value;toTop.style.setProperty("--progress",value)}}
+function toTopLoop(){updateToTop();requestAnimationFrame(toTopLoop)}
+document.addEventListener("scroll",updateToTop,{passive:true,capture:true});addEventListener("scroll",updateToTop,{passive:true});document.addEventListener("touchmove",updateToTop,{passive:true});addEventListener("resize",updateToTop);
+if(window.visualViewport){window.visualViewport.addEventListener("scroll",updateToTop);window.visualViewport.addEventListener("resize",updateToTop)}
+updateToTop();requestAnimationFrame(toTopLoop);
+toTop.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
 
 fetch("data/nodes.json",{cache:"no-cache"})
   .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
