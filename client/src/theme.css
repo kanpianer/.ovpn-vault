@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/*
+ * 配色只用三色(暖感有机风,选自 stylekit.top/zh/colors):
+ *   奶油 #f5f0eb · 深棕黑 #2d2a24 · 陶土 #c86a4a
+ * 底色、卡面、胶囊、边框、次级文字的全部层次都是这三色之间
+ * 按透明度/比例混合出来的深浅,不引入第四个色相。
+ * 存活靠陶土实心点 + 文字,失效靠空心点 + 文字,不用绿红。
+ * 深浅两套互换底色与文字色,跟随系统。
+ */
+:root {
+  color-scheme: light dark;
+  --cream: #f5f0eb;
+  --ink: #2d2a24;
+  --clay: #c86a4a;
+
+  /* 浅色:奶油卡面浮在掺了一点深棕黑的底上 */
+  --bg: color-mix(in srgb, var(--ink) 5%, var(--cream));
+  --surface: var(--cream);
+  --inset: color-mix(in srgb, var(--ink) 4%, var(--cream));
+  --chip: color-mix(in srgb, var(--ink) 7%, var(--cream));
+  --text: var(--ink);
+  --on-text: var(--cream);
+  --dim: color-mix(in srgb, var(--ink) 72%, var(--cream));
+  --border: color-mix(in srgb, var(--ink) 9%, var(--cream));
+  --accent: var(--clay);
+  --on-accent: var(--cream);
+  --accent-tint: color-mix(in srgb, var(--clay) 15%, var(--cream));
+  --dead: color-mix(in srgb, var(--ink) 38%, var(--cream));
+  --shadow: 0 1px 2px rgb(45 42 36 / 0.04), 0 10px 30px rgb(45 42 36 / 0.05);
+  --radius: 24px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* 深色:深棕黑作底,卡面是掺了一点奶油的深棕黑 */
+    --bg: var(--ink);
+    --surface: color-mix(in srgb, var(--cream) 6%, var(--ink));
+    --inset: color-mix(in srgb, var(--cream) 4%, var(--ink));
+    --chip: color-mix(in srgb, var(--cream) 11%, var(--ink));
+    --text: var(--cream);
+    --on-text: var(--ink);
+    --dim: color-mix(in srgb, var(--cream) 68%, var(--ink));
+    --border: color-mix(in srgb, var(--cream) 11%, var(--ink));
+    --accent-tint: color-mix(in srgb, var(--clay) 26%, var(--ink));
+    --dead: color-mix(in srgb, var(--cream) 38%, var(--ink));
+    --shadow: none;
+  }
+}
+
+body {
+  background: var(--bg);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 2px;
+  }
+}
+
+/* Muse 式表面与控件:大圆角、胶囊、层级靠字号字重和间距 */
+@layer components {
+  /* 顶部信息卡到网页顶边的距离:安全区之外再留 32px。
+     必须是父容器内边距;卡片自己的外边距会折叠穿过
+     main 和根容器(两者都没内边距/边框),手机上就贴顶了。 */
+  .page-top {
+    padding-top: calc(var(--twsa-safe-area-inset-top, 0px) + 2rem);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+  }
+  .btn-primary,
+  .btn-soft,
+  .btn-ghost,
+  .btn-tint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 20px;
+    transition:
+      transform 0.15s ease,
+      opacity 0.15s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: var(--on-text);
+    font-weight: 600;
+  }
+  .btn-soft {
+    background: var(--chip);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .btn-ghost {
+    color: var(--dim);
+    font-weight: 500;
+  }
+  .btn-tint {
+    background: var(--accent-tint);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .btn-primary:active,
+  .btn-soft:active,
+  .btn-ghost:active,
+  .btn-tint:active {
+    transform: scale(0.97);
+  }
+  .btn-primary:disabled,
+  .btn-soft:disabled,
+  .btn-tint:disabled {
+    opacity: 0.45;
+    transform: none;
+  }
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--chip);
+    color: var(--text);
+    padding: 0.625rem 1.125rem;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .field::placeholder {
+    color: var(--dim);
+  }
+  /* 选中态滑动的胶囊底(库切换与筛选共用) */
+  .slide-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--text);
+    transition:
+      transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+      width 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+      height 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+  }
+  .detail-open {
+    animation: detail-in 0.25s ease;
+  }
+  @keyframes detail-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-pill,
+  .btn-primary,
+  .btn-soft,
+  .btn-ghost,
+  .btn-tint {
+    transition: none;
+  }
+  .detail-open {
+    animation: none;
+  }
+}

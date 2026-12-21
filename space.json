@@ -1,0 +1,8 @@
+{
+  "description": "A library of .ovpn nodes from VPN Gate for Japan and the United States, with speed filtering, hostname grouping, connectivity checks, and an expired-node library.",
+  "entry": "client/dist/index.html",
+  "name": "ovpn 节点库",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "ovpn-jie-dian-ku"
+}

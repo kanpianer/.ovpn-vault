@@ -1,0 +1,1 @@
+ALTER TABLE nodes ADD COLUMN region_code TEXT NOT NULL DEFAULT '';
