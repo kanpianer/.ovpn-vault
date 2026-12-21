@@ -85,9 +85,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 3
 .field{width:100%;min-height:46px;border-radius:999px;border:1px solid transparent;background:var(--chip);
   padding:10px 18px;font-size:14px;line-height:20px;min-width:0}
 .field::placeholder{color:var(--dim)}
-.searchrow{display:flex;align-items:center;gap:8px}
-.searchrow input{flex:1}
-.searchrow select{width:9rem;flex:none;padding-left:14px;padding-right:8px}
+.searchrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .listhead{margin-top:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .listhead p{margin:0;font-size:14px;color:var(--dim)}
 .listhead p b{font-size:16px;color:var(--text)}
