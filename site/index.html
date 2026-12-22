@@ -339,12 +339,12 @@ html[data-theme]:not([data-theme="default"]) #toTop{--progress-color:var(--t-ink
 
   <footer>
     <div class="notes" id="footerNotes">
-      <p>VPN Gate 日本 / 美国节点，速度 ≥30 Mbps 才入库。每 24 小时下载新名单并逐个验证存活；失效的进已失效库，每 72 小时复检一次，再失效就剔除。</p>
+      <p>VPN Gate 节点，速度 ≥30 Mbps 才入库，俄罗斯节点不收录。每天台北时间凌晨 3:00 逐个真实登录验证存活；失效的进已失效库，满 72 小时再失败就剔除。</p>
       <p>本站是静态展示页，数据由 Muse 定时同步到仓库后发布，页面本身不做检测，也不能手动更新，显示的是最近一次同步时的数据。</p>
-      <p>存活验证怎么做：TCP 节点用 check-host.net 的 3 个海外检测点真实连接 .ovpn 里的 OpenVPN 端口，全灭的换一批检测点复核一次才算失效；它证明端口收连接，不等于替你登录隧道测速。UDP 端口没法用通用探针验证，以「仍在 VPN Gate 最新名单里」为准，卡片上都标了方式。检测服务本身出问题时记「无结论」，不会误杀节点。</p>
+      <p>存活验证怎么做：用真实 OpenVPN 客户端逐个登录节点，握手、证书和账号认证全过才算存活；认证失败、满员和连接超时都算失效，卡片上标明结果和登录耗时。</p>
       <p>州/都道府县和城市是按节点 IP 在 ip-api.com 数据库里查的估算位置，家宽节点通常准到市，机房和官方机可能只是 IP 注册地；查不到显示未知，不影响存活验证和下载。</p>
       <p>下载文件名是国别_地区缩写_P/V/O_IP.ovpn：美国用两字母州缩写，如 US_CA_V_76.88.245.7.ovpn；日本用三字母都道府县英文缩写，如东京都 JP_TKY_P_219.100.37.96.ovpn、神奈川 KNG、大阪 OSK。地区查不到时缩写处用 UNK。整批压缩包只含存活节点。</p>
-      <p>速度、延迟、评分、会话数等是 VPN Gate 名单自报的数字（个别速度明显虚高），名单最后见到时间在详情里。来源：<a href="https://www.vpngate.net/api/iphone/" target="_blank" rel="noreferrer">vpngate.net/api/iphone</a> · <a href="https://check-host.net" target="_blank" rel="noreferrer">check-host.net</a> · <a href="https://ip-api.com" target="_blank" rel="noreferrer">ip-api.com</a></p>
+      <p>速度、延迟、评分、会话数等是 VPN Gate 名单自报的数字（个别速度明显虚高），名单最后见到时间在详情里。来源：<a href="https://www.vpngate.net/api/iphone/" target="_blank" rel="noreferrer">vpngate.net/api/iphone</a> · <a href="https://ip-api.com" target="_blank" rel="noreferrer">ip-api.com</a></p>
     </div>
     <button type="button" class="btn btn-soft" id="footerToggle" aria-expanded="false" aria-controls="footerNotes">展开</button>
   </footer>
@@ -443,7 +443,7 @@ function detailRows(n){
     ["累计用户",Number(n.totalUsers||0).toLocaleString(),1],
     ["累计流量",fmtBytes(n.totalTraffic),1],
     ["在线时长",fmtUptime(n.uptimeMs),0],
-    ["验证方式",n.checkMethod==="tcp"?"TCP 端口实连 (check-host.net)":n.checkMethod==="list"?"VPN Gate 名单 (UDP)":"—",0],
+    ["验证方式",n.checkMethod==="openvpn"?"真实 OpenVPN 客户端登录":"待真实验证",0],
     ["最近检测",n.lastCheckedAt?fmtFull(n.lastCheckedAt):"还没验证过",0],
     ["首次入库",fmtFull(n.firstSeenAt),0],
     ["名单最后见到",fmtFull(n.lastSeenAt),0]
