@@ -331,6 +331,7 @@ html[data-theme]:not([data-theme="default"]) #toTop{--progress-color:var(--t-ink
         <option value="sessions">会话少→多</option>
         <option value="uptime">在线久→新</option>
         <option value="rating">我的打分高→低</option>
+        <option value="purity">纯净度高→低</option>
       </select>
     </div>
   </section>
@@ -380,7 +381,8 @@ const SORTS={
   connect:(a,b)=>(a.connectMs??99999)-(b.connectMs??99999),
   sessions:(a,b)=>a.numSessions-b.numSessions,
   uptime:(a,b)=>b.uptimeMs-a.uptimeMs,
-  rating:(a,b)=>(RATINGS[b.hostname]||0)-(RATINGS[a.hostname]||0)||b.speedBps-a.speedBps
+  rating:(a,b)=>(RATINGS[b.hostname]||0)-(RATINGS[a.hostname]||0)||b.speedBps-a.speedBps,
+  purity:(a,b)=>(b.purityScore??-1)-(a.purityScore??-1)||b.speedBps-a.speedBps
 };
 let RATINGS={};try{RATINGS=JSON.parse(localStorage.getItem("ovpn-ratings")||"{}");}catch(e){RATINGS={};}
 function starHtml(n){const r=RATINGS[n.hostname]||0;let h='<span class="stars" role="radiogroup" aria-label="给 '+esc(n.hostname)+' 打分">';for(let i=1;i<=5;i++)h+='<button type="button" class="star'+(i<=r?" on":"")+'" data-star="'+i+'" data-host="'+esc(n.hostname)+'" role="radio" aria-checked="'+(i===r)+'" aria-label="'+i+' 星">★</button>';return h+"</span>";}
@@ -444,6 +446,7 @@ function detailRows(n){
     ["累计流量",fmtBytes(n.totalTraffic),1],
     ["在线时长",fmtUptime(n.uptimeMs),0],
     ["验证方式",n.checkMethod==="openvpn"?"真实 OpenVPN 客户端登录":"待真实验证",0],
+    ["IP 纯净度",n.purityScore!=null?String(n.purityScore)+" · "+(n.purityScore>=80?"高":n.purityScore>=50?"中":"低")+(n.purityDetail?"（"+n.purityDetail+"）":""):"未查",0],
     ["最近检测",n.lastCheckedAt?fmtFull(n.lastCheckedAt):"还没验证过",0],
     ["首次入库",fmtFull(n.firstSeenAt),0],
     ["名单最后见到",fmtFull(n.lastSeenAt),0]
@@ -465,7 +468,7 @@ function nodeCard(n){
     +'<div class="main"><div class="hostrow"><div class="hostname">'+esc(n.hostname)+"</div>"+starHtml(n)+"</div>"
     +'<div class="badges"><span class="badge">'+(n.countryShort==="US"?"US 美国":n.countryShort==="JP"?"JP 日本":esc(n.countryShort+" "+(n.countryLong||"")))+"</span>"
     +'<span class="badge line">'+esc(String(n.proto).toUpperCase())+(n.port?":"+n.port:"")+"</span></div>"
-    +'<p class="sub mono">IP '+esc(n.ip)+"</p>"
+    +'<p class="sub mono">IP '+esc(n.ip)+(n.purityScore!=null?' · 纯净度 '+n.purityScore+' · '+(n.purityScore>=80?'高':n.purityScore>=50?'中':'低'):' · 纯净度未查')+"</p>"
     +(place?'<p class="place">'+esc(place)+"<span>IP 定位估算</span></p>":'<p class="place"><span>位置未知</span></p>')
     +'<p class="sub">延迟 '+(n.ping||"—")+"ms · 评分 "+Number(n.score||0).toLocaleString()+" · 会话 "+n.numSessions+" · 在线 "+fmtUptime(n.uptimeMs)
     +(n.connectMs!=null&&n.lastCheckOk?" · 实测连接 "+n.connectMs+"ms":"")+"</p>"
